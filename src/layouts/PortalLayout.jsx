@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, Navigate } from 'react-router-dom';
 import { Sidebar, Topbar } from '../components/layout';
+import { useApp } from '../context/useApp';
 
 const PAGE_TITLES = {
   '/company/dashboard': 'Dashboard',
@@ -51,9 +52,18 @@ const PAGE_TITLES = {
 };
 
 export default function PortalLayout({ role }) {
+  const { currentUser } = useApp();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+
+  if (!currentUser) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
+  if (currentUser.role !== role) {
+    return <Navigate to={`/${currentUser.role}/dashboard`} replace />;
+  }
+
   const pageTitle = PAGE_TITLES[location.pathname] || 'InternBridge';
 
   return (

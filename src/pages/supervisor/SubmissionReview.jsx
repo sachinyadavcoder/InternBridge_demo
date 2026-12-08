@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, Tabs, Modal, FormField, EmptyState, ConfirmDialog,
+  PageHeader, StatusBadge, ProfileAvatar, Tabs, Modal, FormField, EmptyState,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { tasks, activeInternships, getStudentById, getActiveInternshipById } from '../../data/mockData';
-import { CheckCircle, AlertTriangle, Eye, Clock, MessageSquare, ExternalLink, Filter } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { CheckCircle, MessageSquare } from 'lucide-react';
 
 export default function SubmissionReview() {
-  const { addToast } = useApp();
-  const [taskList, setTaskList] = useState(tasks);
+  const { tasks: taskList, setTasks, getStudentById, addToast } = useApp();
   const [activeTab, setActiveTab] = useState('all');
   const [selectedTask, setSelectedTask] = useState(null);
   const [feedbackText, setFeedbackText] = useState('');
@@ -36,7 +34,7 @@ export default function SubmissionReview() {
   const confirmAction = () => {
     if (!selectedTask || !actionType) return;
     const newStatus = actionType === 'approve' ? 'approved' : 'revision_required';
-    setTaskList(prev => prev.map(t => {
+    setTasks(prev => prev.map(t => {
       if (t.id === selectedTask.id) {
         return {
           ...t,
@@ -84,7 +82,6 @@ export default function SubmissionReview() {
         <div style={{ display: 'grid', gap: 16 }}>
           {filteredTasks.map(task => {
             const student = getStudentById(task.studentId);
-            const activeInt = getActiveInternshipById(task.activeInternshipId);
 
             return (
               <div key={task.id} className="card card-hover" style={{ padding: 20 }}>

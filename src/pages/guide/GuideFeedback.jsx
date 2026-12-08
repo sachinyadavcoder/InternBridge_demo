@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SectionHeader, Tabs, Modal, FormField, EmptyState, ProfileAvatar,
+  PageHeader, Modal, FormField, EmptyState, ProfileAvatar,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { feedbacks, activeInternships, getStudentById } from '../../data/mockData';
-import { MessageSquare, Star, Plus, Send } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { MessageSquare, Star, Plus } from 'lucide-react';
 
 export default function GuideFeedback() {
-  const { addToast } = useApp();
-  const [feedbackList, setFeedbackList] = useState(feedbacks.filter(f => f.authorRole === 'guide'));
+  const { currentUser, feedbacks, setFeedbacks, activeInternships, getStudentById, addToast } = useApp();
+  const feedbackList = feedbacks.filter(f => f.authorRole === 'guide');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState('s1');
   const [content, setContent] = useState('');
@@ -16,10 +15,11 @@ export default function GuideFeedback() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const matchInt = activeInternships.find(ai => ai.studentId === selectedStudent);
     const newFeedback = {
       id: `fb-guide-${Date.now()}`,
-      activeInternshipId: 'ai1',
-      authorId: 'u6',
+      activeInternshipId: matchInt?.id || 'ai1',
+      authorId: currentUser?.id || 'u6',
       authorRole: 'guide',
       studentId: selectedStudent,
       type: 'academic',
@@ -27,7 +27,7 @@ export default function GuideFeedback() {
       createdAt: new Date().toISOString().split('T')[0],
       rating,
     };
-    setFeedbackList(prev => [newFeedback, ...prev]);
+    setFeedbacks(prev => [newFeedback, ...prev]);
     addToast('Academic guidance feedback recorded successfully', 'success');
     setIsModalOpen(false);
     setContent('');

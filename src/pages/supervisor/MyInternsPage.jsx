@@ -1,13 +1,9 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, Tabs, SectionHeader, ProfileAvatar, ProgressBar, InfoRow, Modal, FormField, EmptyState,
+  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, ProgressBar, InfoRow, EmptyState,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import {
-  activeInternships, tasks, attendanceRecords, feedbacks, documents,
-  getStudentById, getInternshipById, getUserById,
-} from '../../data/mockData';
-import { User, CheckSquare, FileText, MapPin, MessageSquare, Award, FolderOpen, ArrowLeft } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { CheckSquare, FileText, MessageSquare, FolderOpen, ArrowLeft } from 'lucide-react';
 
 const DETAIL_TABS = [
   { key: 'overview', label: 'Overview' },
@@ -19,9 +15,11 @@ const DETAIL_TABS = [
 ];
 
 function InternDetail({ ai, onBack }) {
+  const { tasks, attendanceRecords, feedbacks, documents, getStudentById, getInternshipById, getUserById, getCompanyById } = useApp();
   const [tab, setTab] = useState('overview');
   const student = getStudentById(ai.studentId);
   const internship = getInternshipById(ai.internshipId);
+  const company = getCompanyById(ai.companyId);
   const guide = getUserById(ai.guideId);
   const aiTasks = tasks.filter(t => t.activeInternshipId === ai.id);
   const aiAttendance = attendanceRecords.filter(a => a.activeInternshipId === ai.id);
@@ -36,7 +34,7 @@ function InternDetail({ ai, onBack }) {
         <ProfileAvatar initials={student?.name.split(' ').map(n => n[0]).join('')} name={student?.name} size="lg" />
         <div>
           <h1 style={{ fontSize: 20, fontWeight: 700 }}>{student?.name}</h1>
-          <div style={{ color: '#64748B', fontSize: 13 }}>{internship?.title} · {internship?.companyId === 'c1' ? 'TechSolutions' : ''}</div>
+          <div style={{ color: '#64748B', fontSize: 13 }}>{internship?.title} · {company?.name || ''}</div>
         </div>
         <StatusBadge status={ai.status} />
       </div>
@@ -220,7 +218,9 @@ function InternDetail({ ai, onBack }) {
 }
 
 export default function MyInternsPage() {
-  const myInternships = activeInternships.filter(ai => ai.supervisorId === 'u3');
+  const { currentUser, activeInternships, tasks, getStudentById, getInternshipById, getUserById } = useApp();
+  const supervisorId = currentUser?.id || 'u3';
+  const myInternships = activeInternships.filter(ai => ai.supervisorId === supervisorId);
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState('');
 

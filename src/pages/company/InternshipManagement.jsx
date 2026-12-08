@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Plus, Search, Filter, Eye, Edit, Play, Pause, RotateCcw, XCircle, ClipboardList,
-  MapPin, Briefcase, Users, Calendar, DollarSign, MoreVertical,
+  Plus, ClipboardList, MapPin, Briefcase, MoreVertical,
 } from 'lucide-react';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, FormField, EmptyState, Chip, ConfirmDialog,
+  PageHeader, StatusBadge, SearchInput, Tabs, FormField, EmptyState, Chip, ConfirmDialog,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { internships as initialInternships } from '../../data/mockData';
+import { useApp } from '../../context/useApp';
 
 const TABS = [
   { key: 'all', label: 'All' },
@@ -235,11 +233,15 @@ function CreateInternshipModal({ isOpen, onClose, onSave }) {
 }
 
 export default function InternshipManagement() {
-  const { addToast } = useApp();
+  const { currentUser, internships: allInternships, setInternships, addToast } = useApp();
+  const companyId = currentUser?.company || 'c1';
+  const internships = allInternships.filter(i => i.companyId === companyId);
+
   const navigate = useNavigate();
-  const [internships, setInternships] = useState(initialInternships.filter(i => i.companyId === 'c1'));
   const [tab, setTab] = useState('all');
   const [search, setSearch] = useState('');
+  const [domainFilter, setDomainFilter] = useState('');
+  const [modeFilter, setModeFilter] = useState('');
   const [showCreate, setShowCreate] = useState(false);
   const [confirm, setConfirm] = useState(null);
   const [openMenu, setOpenMenu] = useState(null);
@@ -248,7 +250,9 @@ export default function InternshipManagement() {
     const matchTab = tab === 'all' || i.status === tab;
     const matchSearch = i.title.toLowerCase().includes(search.toLowerCase()) ||
       i.domain.toLowerCase().includes(search.toLowerCase());
-    return matchTab && matchSearch;
+    const matchDomain = !domainFilter || i.domain === domainFilter;
+    const matchMode = !modeFilter || i.workMode === modeFilter;
+    return matchTab && matchSearch && matchDomain && matchMode;
   });
 
   const tabCounts = TABS.reduce((acc, t) => {
@@ -260,7 +264,7 @@ export default function InternshipManagement() {
     const newI = {
       ...data,
       id: `i_${Date.now()}`,
-      companyId: 'c1',
+      companyId,
       applications: 0,
       postedAt: new Date().toISOString().slice(0, 10),
       requiredSkills: data.requiredSkills || [],
@@ -292,11 +296,11 @@ export default function InternshipManagement() {
       <div className="card" style={{ marginBottom: 20, padding: '16px 20px' }}>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <SearchInput value={search} onChange={setSearch} placeholder="Search by title or domain..." style={{ maxWidth: 280 }} />
-          <select className="form-select" style={{ width: 160 }}>
+          <select className="form-select" style={{ width: 160 }} value={domainFilter} onChange={e => setDomainFilter(e.target.value)}>
             <option value="">All Domains</option>
             {DOMAINS.map(d => <option key={d} value={d}>{d}</option>)}
           </select>
-          <select className="form-select" style={{ width: 140 }}>
+          <select className="form-select" style={{ width: 140 }} value={modeFilter} onChange={e => setModeFilter(e.target.value)}>
             <option value="">All Modes</option>
             {WORK_MODES.map(m => <option key={m} value={m}>{m}</option>)}
           </select>

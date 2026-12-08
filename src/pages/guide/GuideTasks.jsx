@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, FormField, EmptyState, ProfileAvatar,
+  PageHeader, StatusBadge, Tabs, Modal, EmptyState, ProfileAvatar,
 } from '../../components/ui';
-import { tasks, activeInternships, getStudentById, getUserById } from '../../data/mockData';
-import { CheckSquare, MessageSquare, Clock, Filter, Eye } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { CheckSquare, Eye } from 'lucide-react';
 
 export default function GuideTasks() {
+  const { tasks, getStudentById, getUserById } = useApp();
   const [activeTab, setActiveTab] = useState('all');
   const [selectedTask, setSelectedTask] = useState(null);
 

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, SectionHeader, InfoRow, ProgressBar, ProfileAvatar, EmptyState,
+  PageHeader, StatusBadge, SearchInput, Tabs, Modal, InfoRow, ProgressBar, ProfileAvatar, EmptyState,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { activeInternships, students, getStudentById, getInternshipById, getCompanyById, getUserById } from '../../data/mockData';
-import { Users, Mail, Phone, ExternalLink, Building2, UserCheck, Calendar, Award } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { Users, Building2 } from 'lucide-react';
 
 export default function AssignedStudents() {
   const navigate = useNavigate();
+  const { activeInternships, getStudentById, getInternshipById, getCompanyById, getUserById } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedStudent, setSelectedStudent] = useState(null);

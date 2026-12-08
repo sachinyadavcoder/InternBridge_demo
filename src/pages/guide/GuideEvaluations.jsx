@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, Tabs, Modal, FormField, EmptyState,
+  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, Modal, FormField, EmptyState,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { evaluations, activeInternships, getStudentById, getInternshipById } from '../../data/mockData';
-import { Award, Star, CheckCircle, FileText } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { Award } from 'lucide-react';
 
 export default function GuideEvaluations() {
-  const { addToast } = useApp();
-  const [evalList, setEvalList] = useState(evaluations.filter(e => e.type === 'guide'));
+  const { currentUser, evaluations, setEvaluations, activeInternships, setActiveInternships, getStudentById, getInternshipById, addToast } = useApp();
+  const evalList = evaluations.filter(e => e.type === 'guide');
   const [selectedInternship, setSelectedInternship] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewModal, setViewModal] = useState(null);
@@ -52,7 +51,7 @@ export default function GuideEvaluations() {
       activeInternshipId: selectedInternship.id,
       studentId: selectedInternship.studentId,
       type: 'guide',
-      authorId: 'u6',
+      authorId: currentUser?.id || 'u6',
       status: 'submitted',
       submittedAt: new Date().toISOString().split('T')[0],
       criteria: {
@@ -62,7 +61,12 @@ export default function GuideEvaluations() {
       comments,
     };
 
-    setEvalList(prev => [newEval, ...prev]);
+    setEvaluations(prev => [newEval, ...prev]);
+    setActiveInternships(prev =>
+      prev.map(ai =>
+        ai.id === selectedInternship.id ? { ...ai, guideEvalStatus: 'submitted' } : ai
+      )
+    );
     addToast('Final university academic evaluation and grade submitted successfully', 'success');
     setIsModalOpen(false);
     setSelectedInternship(null);

@@ -1,26 +1,32 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Users, TrendingUp, CheckSquare, FileText, Award, Calendar, AlertCircle, ArrowRight, BookOpen, Clock,
+  Users, TrendingUp, CheckSquare, FileText, Award, AlertCircle, ArrowRight, BookOpen, Clock,
 } from 'lucide-react';
-import { StatCard, PageHeader, SectionHeader, StatusBadge, ProfileAvatar, ProgressBar } from '../../components/ui';
+import { StatCard, PageHeader, SectionHeader, StatusBadge, ProfileAvatar } from '../../components/ui';
 import {
-  BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
-import { activeInternships, students, getStudentById, getInternshipById, getCompanyById, tasks, documents } from '../../data/mockData';
+import { useApp } from '../../context/useApp';
 
 export default function GuideDashboard() {
   const navigate = useNavigate();
+  const { currentUser, activeInternships, documents, evaluations, getStudentById, getInternshipById, getCompanyById } = useApp();
+  const guideId = currentUser?.id || 'u6';
 
-  // Guide u6 (Prof. Anjali Patil) assigned active internships
-  const guideInternships = activeInternships.filter(ai => ai.guideId === 'u6' || ai.status === 'active');
+  const guideInternships = activeInternships.filter(ai => ai.guideId === guideId || ai.status === 'active');
   const pendingReports = documents.filter(d => d.status === 'pending_review');
+  const completedEvals = evaluations.filter(e => e.type === 'guide').length;
 
-  const chartData = [
-    { name: 'Aditya Sharma', progress: 40, attendance: 93 },
-    { name: 'Sonal Desai', progress: 35, attendance: 91 },
-    { name: 'Tanvi Nair', progress: 100, attendance: 97 },
-  ];
+  const chartData = guideInternships.map(ai => {
+    const s = getStudentById(ai.studentId);
+    const attRate = Math.round(((ai.presentDays || 0) / Math.max(ai.attendanceDays || 1, 1)) * 100);
+    return {
+      name: s?.name || ai.studentId,
+      progress: ai.progress || 0,
+      attendance: attRate,
+    };
+  });
 
   return (
     <div className="page-container">
@@ -59,7 +65,7 @@ export default function GuideDashboard() {
         />
         <StatCard
           label="Completed Evaluations"
-          value="1"
+          value={completedEvals}
           icon={Award}
           iconBg="#F5F3FF"
           onClick={() => navigate('/guide/evaluations')}

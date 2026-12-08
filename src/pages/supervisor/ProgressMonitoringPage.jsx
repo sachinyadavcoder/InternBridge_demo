@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, ProgressBar, EmptyState,
+  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, ProgressBar,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { activeInternships, tasks, attendanceRecords, getStudentById, getInternshipById } from '../../data/mockData';
-import { TrendingUp, CheckSquare, Clock, MapPin, Calendar, Award, ChevronRight } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { CheckSquare } from 'lucide-react';
 
 export default function ProgressMonitoringPage() {
   const navigate = useNavigate();
+  const { activeInternships, tasks, getStudentById, getInternshipById } = useApp();
 
   return (
     <div className="page-container">
@@ -22,11 +22,9 @@ export default function ProgressMonitoringPage() {
           const student = getStudentById(internship.studentId);
           const posting = getInternshipById(internship.internshipId);
           const internTasks = tasks.filter(t => t.activeInternshipId === internship.id);
-          const internAttendance = attendanceRecords.filter(a => a.activeInternshipId === internship.id);
 
           const completedTasks = internTasks.filter(t => t.status === 'approved').length;
           const pendingTasks = internTasks.filter(t => t.status === 'submitted').length;
-          const inProgressTasks = internTasks.filter(t => t.status === 'in_progress').length;
 
           const totalDays = internship.attendanceDays || 1;
           const attendancePercent = Math.round(((internship.presentDays || 0) / totalDays) * 100);

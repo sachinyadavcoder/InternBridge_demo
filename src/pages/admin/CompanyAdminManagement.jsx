@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, FormField, SectionHeader, InfoRow, EmptyState,
+  PageHeader, StatusBadge, SearchInput, Modal, FormField, InfoRow,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { companies, internships } from '../../data/mockData';
-import { Building2, Plus, Globe, MapPin, Mail, Phone, ExternalLink } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { Building2, Plus } from 'lucide-react';
 
 export default function CompanyAdminManagement() {
-  const { addToast } = useApp();
-  const [compList, setCompList] = useState(companies);
+  const { companies: compList, setCompanies, internships, addToast } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedComp, setSelectedComp] = useState(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -41,7 +39,7 @@ export default function CompanyAdminManagement() {
       registeredAt: new Date().toISOString().split('T')[0],
       description,
     };
-    setCompList(prev => [newComp, ...prev]);
+    setCompanies(prev => [newComp, ...prev]);
     addToast('New corporate partner registered successfully', 'success');
     setIsAddOpen(false);
     setName('');

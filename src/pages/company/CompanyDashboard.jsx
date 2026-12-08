@@ -2,26 +2,24 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Briefcase, ClipboardList, Users, Star, CheckSquare, TrendingUp,
-  Plus, ArrowRight, Clock, AlertCircle,
+  Plus, ArrowRight, Clock,
 } from 'lucide-react';
 import {
-  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
+  BarChart, Bar, PieChart, Pie, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
 import { StatCard, PageHeader, SectionHeader, StatusBadge, ProfileAvatar } from '../../components/ui';
-import {
-  internships, applications, students, assessments,
-  applicationActivityData, applicationStatusData,
-  getStudentById, getInternshipById,
-} from '../../data/mockData';
-
-const COLORS = ['#4F46E5', '#0EA5E9', '#F59E0B', '#16A34A', '#DC2626'];
+import { applicationActivityData, applicationStatusData } from '../../data/mockData';
+import { useApp } from '../../context/useApp';
 
 export default function CompanyDashboard() {
   const navigate = useNavigate();
+  const { currentUser, internships, applications, getStudentById, getInternshipById } = useApp();
+  const companyId = currentUser?.company || 'c1';
 
-  const published = internships.filter(i => i.companyId === 'c1' && i.status === 'published');
-  const allApps = applications.filter(a => a.companyId === 'c1');
+  const companyInternships = internships.filter(i => i.companyId === companyId);
+  const published = companyInternships.filter(i => i.status === 'published');
+  const allApps = applications.filter(a => a.companyId === companyId);
   const shortlisted = allApps.filter(a => a.status === 'shortlisted');
   const selected = allApps.filter(a => a.status === 'selected');
   const pendingAssessment = allApps.filter(a => a.assessmentStatus === 'pending');
@@ -30,8 +28,8 @@ export default function CompanyDashboard() {
     .sort((a, b) => new Date(b.appliedAt) - new Date(a.appliedAt))
     .slice(0, 5);
 
-  const upcomingDeadlines = internships
-    .filter(i => i.companyId === 'c1' && i.status === 'published' && i.deadline)
+  const upcomingDeadlines = published
+    .filter(i => i.deadline)
     .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
     .slice(0, 3);
 
@@ -45,7 +43,7 @@ export default function CompanyDashboard() {
   return (
     <div>
       <PageHeader
-        title="Welcome back, TechSolutions! 👋"
+        title={`Welcome back, ${currentUser?.companyName || 'TechSolutions'}! 👋`}
         subtitle="Manage your internship opportunities and applicants from one place."
         actions={
           <button className="btn btn-primary" onClick={() => navigate('/company/internships')}>
@@ -56,7 +54,7 @@ export default function CompanyDashboard() {
 
       {/* Stats */}
       <div className="stat-grid" style={{ marginBottom: 24 }}>
-        <StatCard label="Total Postings" value={internships.filter(i => i.companyId === 'c1').length} icon={Briefcase} iconBg="#EEF2FF" />
+        <StatCard label="Total Postings" value={companyInternships.length} icon={Briefcase} iconBg="#EEF2FF" />
         <StatCard label="Active Openings" value={published.length} icon={TrendingUp} iconBg="#F0F9FF" />
         <StatCard label="Total Applications" value={allApps.length} icon={ClipboardList} iconBg="#FFFBEB" />
         <StatCard label="Shortlisted" value={shortlisted.length} icon={Star} iconBg="#FAF5FF" />

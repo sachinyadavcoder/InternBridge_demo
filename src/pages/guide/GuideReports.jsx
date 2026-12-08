@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SectionHeader, Tabs, Modal, FormField, EmptyState, ProfileAvatar,
+  PageHeader, StatusBadge, Tabs, Modal, FormField, EmptyState,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { documents, getStudentById } from '../../data/mockData';
-import { FileText, Eye, CheckCircle, Download, FileCheck } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { FileText, Eye, FileCheck } from 'lucide-react';
 
 export default function GuideReports() {
-  const { addToast } = useApp();
-  const [docList, setDocList] = useState(documents.filter(d => d.type === 'progress_report'));
+  const { documents, setDocuments, getStudentById, addToast } = useApp();
+  const docList = documents.filter(d => d.type === 'progress_report');
   const [activeTab, setActiveTab] = useState('all');
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [reviewNote, setReviewNote] = useState('');
@@ -22,7 +21,7 @@ export default function GuideReports() {
 
   const handleApproveReport = () => {
     if (!selectedDoc) return;
-    setDocList(prev => prev.map(d => d.id === selectedDoc.id ? { ...d, status: 'reviewed' } : d));
+    setDocuments(prev => prev.map(d => d.id === selectedDoc.id ? { ...d, status: 'reviewed' } : d));
     addToast('Progress report verified and academic credit recorded', 'success');
     setSelectedDoc(null);
   };

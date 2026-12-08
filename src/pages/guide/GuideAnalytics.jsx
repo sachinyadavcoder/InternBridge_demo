@@ -1,14 +1,19 @@
 import React from 'react';
 import { PageHeader, SectionHeader, StatCard } from '../../components/ui';
 import {
-  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
+  BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from 'recharts';
 import { TrendingUp, Users, Award, Download, CheckCircle } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 
 export default function GuideAnalytics() {
-  const { addToast } = useApp();
+  const { activeInternships, addToast } = useApp();
+  const avgAtt = Math.round(
+    activeInternships.reduce((acc, ai) => acc + ((ai.presentDays || 0) / Math.max(ai.attendanceDays || 1, 1)) * 100, 0) /
+    Math.max(activeInternships.length, 1)
+  );
+  const completedCount = activeInternships.filter(ai => ai.status === 'completed').length;
 
   const gradeData = [
     { name: 'Grade O (Outstanding)', value: 1, color: '#10B981' },
@@ -49,9 +54,9 @@ export default function GuideAnalytics() {
       />
 
       <div className="stats-grid">
-        <StatCard label="Total Guided Students" value="3" icon={Users} iconBg="#EEF2FF" />
-        <StatCard label="Average Attendance" value="93.6%" icon={TrendingUp} iconBg="#ECFDF5" />
-        <StatCard label="Completed Internships" value="1" icon={CheckCircle} iconBg="#F5F3FF" />
+        <StatCard label="Total Guided Students" value={activeInternships.length} icon={Users} iconBg="#EEF2FF" />
+        <StatCard label="Average Attendance" value={`${avgAtt}%`} icon={TrendingUp} iconBg="#ECFDF5" />
+        <StatCard label="Completed Internships" value={completedCount} icon={CheckCircle} iconBg="#F5F3FF" />
         <StatCard label="Department Placement Index" value="94.2" icon={Award} iconBg="#FEF3C7" />
       </div>
 

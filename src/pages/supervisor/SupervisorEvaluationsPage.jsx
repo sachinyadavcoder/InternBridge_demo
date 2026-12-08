@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, Tabs, Modal, FormField, EmptyState,
+  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, Modal, FormField, EmptyState,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { evaluations, activeInternships, getStudentById, getInternshipById } from '../../data/mockData';
-import { Award, Star, CheckCircle, FileText, Send, User } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { Award, Star } from 'lucide-react';
 
 export default function SupervisorEvaluationsPage() {
-  const { addToast } = useApp();
-  const [evalList, setEvalList] = useState(evaluations.filter(e => e.type === 'supervisor'));
+  const { currentUser, evaluations, setEvaluations, activeInternships, setActiveInternships, getStudentById, getInternshipById, addToast } = useApp();
+  const evalList = evaluations.filter(e => e.type === 'supervisor');
   const [selectedInternship, setSelectedInternship] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewEvalModal, setViewEvalModal] = useState(null);
@@ -56,14 +55,19 @@ export default function SupervisorEvaluationsPage() {
       activeInternshipId: selectedInternship.id,
       studentId: selectedInternship.studentId,
       type: 'supervisor',
-      authorId: 'u3',
+      authorId: currentUser?.id || 'u3',
       status: 'submitted',
       submittedAt: new Date().toISOString().split('T')[0],
       criteria: { ...ratings, overall: Math.round(Object.values(ratings).reduce((a, b) => a + b, 0) / 6) },
       comments,
     };
 
-    setEvalList(prev => [newEval, ...prev]);
+    setEvaluations(prev => [newEval, ...prev]);
+    setActiveInternships(prev =>
+      prev.map(ai =>
+        ai.id === selectedInternship.id ? { ...ai, supervisorEvalStatus: 'submitted' } : ai
+      )
+    );
     addToast('Formal internship performance evaluation submitted successfully', 'success');
     setIsModalOpen(false);
     setSelectedInternship(null);

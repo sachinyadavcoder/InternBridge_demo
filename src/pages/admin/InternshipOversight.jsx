@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, SectionHeader, InfoRow, ProgressBar, ProfileAvatar, EmptyState,
+  PageHeader, StatusBadge, SearchInput, Tabs, Modal, InfoRow, ProgressBar, ProfileAvatar,
 } from '../../components/ui';
-import { activeInternships, students, internships, companies, users } from '../../data/mockData';
-import { Briefcase, Building2, UserCheck, Calendar, MapPin, DollarSign, Eye } from 'lucide-react';
+import { useApp } from '../../context/useApp';
 
 export default function InternshipOversight() {
+  const { activeInternships, students, internships, companies, users } = useApp();
   const [activeTab, setActiveTab] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRecord, setSelectedRecord] = useState(null);

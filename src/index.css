@@ -453,6 +453,7 @@ html, body, #root {
 .badge-success { background: #F0FDF4; color: #16A34A; }
 .badge-warning { background: #FFFBEB; color: #D97706; }
 .badge-error { background: #FEF2F2; color: #DC2626; }
+.badge-purple { background: #F5F3FF; color: #7C3AED; }
 .badge-gray { background: #F1F5F9; color: #64748B; }
 
 /* ============================================================
@@ -878,10 +879,28 @@ tr:hover td {
 /* ============================================================
    Grid Helpers
    ============================================================ */
-.stat-grid {
+.stat-grid,
+.stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 16px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.page-container {
+  width: 100%;
+  max-width: 100%;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
@@ -891,10 +910,12 @@ tr:hover td {
 @media (max-width: 1024px) {
   .grid-4 { grid-template-columns: repeat(2, 1fr); }
   .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-grid,
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ============================================================
@@ -945,7 +966,20 @@ tr:hover td {
   z-index: 40;
 }
 
+@media (max-width: 900px) {
+  .login-brand-panel {
+    display: none !important;
+  }
+}
+
+#mobile-menu-btn {
+  display: none;
+}
+
 @media (max-width: 768px) {
+  #mobile-menu-btn {
+    display: inline-flex;
+  }
   .sidebar {
     position: fixed;
     left: -100%;

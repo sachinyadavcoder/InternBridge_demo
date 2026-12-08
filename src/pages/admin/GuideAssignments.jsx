@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, FormField, SectionHeader, ProfileAvatar, EmptyState,
+  PageHeader, StatusBadge, Tabs, Modal, FormField, ProfileAvatar,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { guideAssignments, students, users, activeInternships } from '../../data/mockData';
-import { UserCog, UserCheck, AlertCircle, CheckCircle, Search, RefreshCw } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { UserCheck, AlertCircle } from 'lucide-react';
 
 export default function GuideAssignments() {
-  const { addToast } = useApp();
-  const [assignments, setAssignments] = useState(guideAssignments);
+  const { guideAssignments: assignments, setGuideAssignments, students, users, activeInternships, setActiveInternships, addToast } = useApp();
   const [activeTab, setActiveTab] = useState('all');
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [chosenGuideId, setChosenGuideId] = useState('u6');
@@ -39,7 +37,7 @@ export default function GuideAssignments() {
 
   const handleSaveAssignment = () => {
     if (!selectedStudent) return;
-    setAssignments(prev => prev.map(ga => {
+    setGuideAssignments(prev => prev.map(ga => {
       if (ga.id === selectedStudent.id) {
         return {
           ...ga,
@@ -50,6 +48,12 @@ export default function GuideAssignments() {
       }
       return ga;
     }));
+
+    if (selectedStudent.activeInternshipId) {
+      setActiveInternships(prev => prev.map(ai =>
+        ai.id === selectedStudent.activeInternshipId ? { ...ai, guideId: chosenGuideId } : ai
+      ));
+    }
 
     const guideName = guides.find(g => g.id === chosenGuideId)?.name;
     addToast(`Assigned ${guideName} to ${selectedStudent.student?.name}`, 'success');

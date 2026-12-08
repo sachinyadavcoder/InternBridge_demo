@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { PageHeader, StatusBadge, SectionHeader, ProfileAvatar, Modal, FormField, EmptyState } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { users, activeInternships, getStudentById, getInternshipById, companies } from '../../data/mockData';
-import { UserCheck, Plus, UserPlus, ArrowRight } from 'lucide-react';
+import { PageHeader, StatusBadge, SectionHeader, ProfileAvatar, Modal, FormField } from '../../components/ui';
+import { useApp } from '../../context/useApp';
+import { Plus } from 'lucide-react';
 
 export default function SupervisorManagement() {
-  const { addToast } = useApp();
-  const supervisors = users.filter(u => u.role === 'supervisor' && u.company === 'c1');
+  const { currentUser, users, activeInternships, setActiveInternships, getStudentById, getInternshipById, addToast } = useApp();
+  const companyId = currentUser?.company || 'c1';
+  const supervisors = users.filter(u => u.role === 'supervisor' && u.company === companyId);
   const [selected, setSelected] = useState(null);
   const [showAssign, setShowAssign] = useState(false);
   const [assignForm, setAssignForm] = useState({ supervisorId: '', activeInternshipId: '' });
@@ -15,6 +15,17 @@ export default function SupervisorManagement() {
     activeInternships.filter(ai => ai.supervisorId === supId && ai.status === 'active');
 
   const handleAssign = () => {
+    if (!assignForm.supervisorId || !assignForm.activeInternshipId) {
+      addToast('Please select both a supervisor and an internship record.', 'warning');
+      return;
+    }
+    setActiveInternships(prev =>
+      prev.map(ai =>
+        ai.id === assignForm.activeInternshipId
+          ? { ...ai, supervisorId: assignForm.supervisorId }
+          : ai
+      )
+    );
     addToast('Supervisor assigned successfully. This reflects in the Supervisor Portal.', 'success');
     setShowAssign(false);
     setAssignForm({ supervisorId: '', activeInternshipId: '' });
@@ -82,7 +93,7 @@ export default function SupervisorManagement() {
           <FormField label="Active Internship / Intern" required>
             <select className="form-select" value={assignForm.activeInternshipId} onChange={e => setAssignForm(f => ({ ...f, activeInternshipId: e.target.value }))}>
               <option value="">— Choose internship record —</option>
-              {activeInternships.filter(ai => ai.companyId === 'c1').map(ai => {
+              {activeInternships.filter(ai => ai.companyId === companyId).map(ai => {
                 const student = getStudentById(ai.studentId);
                 const intern = getInternshipById(ai.internshipId);
                 return <option key={ai.id} value={ai.id}>{student?.name} – {intern?.title}</option>;

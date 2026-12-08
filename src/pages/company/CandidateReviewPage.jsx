@@ -1,23 +1,24 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, SectionHeader, InfoRow, ProgressBar, ProfileAvatar, EmptyState,
+  PageHeader, StatusBadge, SearchInput, Tabs, Modal, InfoRow, ProfileAvatar, EmptyState,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { applications, students, internships, getStudentById, getInternshipById } from '../../data/mockData';
-import { Star, CheckCircle, AlertTriangle, ShieldCheck, FileText, Code2, Users, ArrowUpRight } from 'lucide-react';
+import CandidateCodingProfiles from '../../components/CandidateCodingProfiles';
+import { useApp } from '../../context/useApp';
+import { ShieldCheck, Users } from 'lucide-react';
 
 export default function CandidateReviewPage() {
-  const { addToast } = useApp();
-  const [appList, setAppList] = useState(applications);
+  const { applications, setApplications, getStudentById, getInternshipById, addToast } = useApp();
   const [activeTab, setActiveTab] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedApp, setSelectedApp] = useState(null);
+  const [selectedAppId, setSelectedAppId] = useState(null);
 
-  const enriched = appList.map(app => ({
+  const enriched = applications.map(app => ({
     ...app,
     student: getStudentById(app.studentId),
     posting: getInternshipById(app.internshipId),
   }));
+
+  const selectedApp = enriched.find(a => a.id === selectedAppId) || null;
 
   const filtered = enriched.filter(app => {
     const matchesSearch = app.student?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -31,11 +32,8 @@ export default function CandidateReviewPage() {
   });
 
   const handleUpdateStatus = (appId, newStatus) => {
-    setAppList(prev => prev.map(a => a.id === appId ? { ...a, status: newStatus } : a));
+    setApplications(prev => prev.map(a => a.id === appId ? { ...a, status: newStatus } : a));
     addToast(`Candidate status updated to ${newStatus}`, 'success');
-    if (selectedApp) {
-      setSelectedApp(prev => ({ ...prev, status: newStatus }));
-    }
   };
 
   const tabs = [
@@ -59,95 +57,103 @@ export default function CandidateReviewPage() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 18 }}>
-        {filtered.map(app => (
-          <div key={app.id} className="card card-hover" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
-                <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-                  <ProfileAvatar name={app.student?.name} initials={app.student?.name?.split(' ').map(n => n[0]).join('')} size="md" />
-                  <div>
-                    <h4 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: '#0F172A' }}>{app.student?.name}</h4>
-                    <div style={{ fontSize: 12.5, color: '#64748B' }}>
-                      {app.student?.program} • CGPA: {app.student?.cgpa}
+      {filtered.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="No matching candidates"
+          description="Try adjusting your search term or status filter."
+        />
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: 18 }}>
+          {filtered.map(app => (
+            <div key={app.id} className="card card-hover" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+                  <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                    <ProfileAvatar name={app.student?.name} initials={app.student?.name?.split(' ').map(n => n[0]).join('')} size="md" />
+                    <div>
+                      <h4 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: '#0F172A' }}>{app.student?.name}</h4>
+                      <div style={{ fontSize: 12.5, color: '#64748B' }}>
+                        {app.student?.program} • CGPA: {app.student?.cgpa}
+                      </div>
                     </div>
                   </div>
+                  <StatusBadge status={app.status} />
                 </div>
-                <StatusBadge status={app.status} />
-              </div>
 
-              {/* Compatibility Score Banner */}
-              <div style={{
-                background: 'linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)',
-                padding: '10px 14px', borderRadius: 8, marginBottom: 14,
-                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <ShieldCheck size={18} color="#4F46E5" />
-                  <span style={{ fontSize: 13, fontWeight: 600, color: '#3730A3' }}>NLP Skill Match</span>
+                {/* Compatibility Score Banner */}
+                <div style={{
+                  background: 'linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)',
+                  padding: '10px 14px', borderRadius: 8, marginBottom: 14,
+                  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <ShieldCheck size={18} color="#4F46E5" />
+                    <span style={{ fontSize: 13, fontWeight: 600, color: '#3730A3' }}>NLP Skill Match</span>
+                  </div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: '#4F46E5' }}>
+                    {app.compatibilityScore}%
+                  </div>
                 </div>
-                <div style={{ fontSize: 16, fontWeight: 800, color: '#4F46E5' }}>
-                  {app.compatibilityScore}%
-                </div>
-              </div>
 
-              <div style={{ fontSize: 13, color: '#334155', marginBottom: 10 }}>
-                Applying for: <strong style={{ color: '#0F172A' }}>{app.posting?.title}</strong>
-              </div>
-
-              {/* Matched vs Gaps */}
-              <div style={{ display: 'grid', gap: 6, marginBottom: 14 }}>
-                <div style={{ fontSize: 12, color: '#64748B' }}>
-                  <strong style={{ color: '#16A34A' }}>Verified Skills:</strong> {app.matchedSkills?.join(', ')}
+                <div style={{ fontSize: 13, color: '#334155', marginBottom: 10 }}>
+                  Applying for: <strong style={{ color: '#0F172A' }}>{app.posting?.title}</strong>
                 </div>
-                {app.skillGaps?.length > 0 && (
+
+                {/* Matched vs Gaps */}
+                <div style={{ display: 'grid', gap: 6, marginBottom: 14 }}>
                   <div style={{ fontSize: 12, color: '#64748B' }}>
-                    <strong style={{ color: '#DC2626' }}>Skill Gaps:</strong> {app.skillGaps?.join(', ')}
+                    <strong style={{ color: '#16A34A' }}>Verified Skills:</strong> {app.matchedSkills?.join(', ')}
+                  </div>
+                  {app.skillGaps?.length > 0 && (
+                    <div style={{ fontSize: 12, color: '#64748B' }}>
+                      <strong style={{ color: '#DC2626' }}>Skill Gaps:</strong> {app.skillGaps?.join(', ')}
+                    </div>
+                  )}
+                </div>
+
+                {/* Assessment Score */}
+                {app.assessmentScore && (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 12px', background: '#F8FAFC', borderRadius: 6, fontSize: 12.5 }}>
+                    <span style={{ color: '#64748B' }}>Assessment Score:</span>
+                    <strong style={{ color: '#16A34A' }}>{app.assessmentScore}% (Passed)</strong>
                   </div>
                 )}
               </div>
 
-              {/* Assessment Score */}
-              {app.assessmentScore && (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 12px', background: '#F8FAFC', borderRadius: 6, fontSize: 12.5 }}>
-                  <span style={{ color: '#64748B' }}>Assessment Score:</span>
-                  <strong style={{ color: '#16A34A' }}>{app.assessmentScore}% (Passed)</strong>
-                </div>
-              )}
-            </div>
-
-            <div style={{ display: 'flex', gap: 8, marginTop: 16, paddingTop: 12, borderTop: '1px solid #F1F5F9' }}>
-              <button
-                className="btn btn-secondary btn-sm"
-                style={{ flex: 1 }}
-                onClick={() => setSelectedApp(app)}
-              >
-                Deep Inspection
-              </button>
-              {app.status !== 'selected' && (
+              <div style={{ display: 'flex', gap: 8, marginTop: 16, paddingTop: 12, borderTop: '1px solid #F1F5F9' }}>
                 <button
-                  className="btn btn-primary btn-sm"
+                  className="btn btn-secondary btn-sm"
                   style={{ flex: 1 }}
-                  onClick={() => handleUpdateStatus(app.id, 'selected')}
+                  onClick={() => setSelectedAppId(app.id)}
                 >
-                  Select Candidate
+                  Deep Inspection
                 </button>
-              )}
+                {app.status !== 'selected' && (
+                  <button
+                    className="btn btn-primary btn-sm"
+                    style={{ flex: 1 }}
+                    onClick={() => handleUpdateStatus(app.id, 'selected')}
+                  >
+                    Select Candidate
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Deep Inspection Modal */}
       {selectedApp && (
         <Modal
           isOpen={Boolean(selectedApp)}
-          onClose={() => setSelectedApp(null)}
+          onClose={() => setSelectedAppId(null)}
           title={`Candidate Dossier: ${selectedApp.student?.name}`}
-          size="lg"
+          size="xl"
           footer={
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', width: '100%' }}>
-              <button className="btn btn-secondary" onClick={() => setSelectedApp(null)}>Close</button>
+              <button className="btn btn-secondary" onClick={() => setSelectedAppId(null)}>Close</button>
               {selectedApp.status !== 'shortlisted' && (
                 <button className="btn btn-warning btn-sm" onClick={() => handleUpdateStatus(selectedApp.id, 'shortlisted')}>
                   Shortlist
@@ -177,9 +183,17 @@ export default function CandidateReviewPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
               <InfoRow label="Compatibility Match" value={`${selectedApp.compatibilityScore}% ML Match`} />
-              <InfoRow label="Assessment Score" value={`${selectedApp.assessmentScore}%`} />
-              <InfoRow label="GitHub Portfolio" value={selectedApp.student?.github} />
-              <InfoRow label="LeetCode" value={selectedApp.student?.leetcode || 'N/A'} />
+              <InfoRow
+                label="Assessment Score"
+                value={selectedApp.assessmentScore !== null ? `${selectedApp.assessmentScore}%` : 'Pending'}
+              />
+            </div>
+
+            <div>
+              <label style={{ fontSize: 13, fontWeight: 700, color: '#1E293B', display: 'block', marginBottom: 8 }}>
+                Developer & Professional Profiles
+              </label>
+              <CandidateCodingProfiles student={selectedApp.student} />
             </div>
 
             <div>

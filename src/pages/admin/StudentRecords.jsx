@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, FormField, SectionHeader, InfoRow, ProfileAvatar, EmptyState,
+  PageHeader, StatusBadge, SearchInput, Tabs, Modal, FormField, InfoRow, ProfileAvatar,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { students, activeInternships, guideAssignments, users } from '../../data/mockData';
-import { GraduationCap, Search, Plus, Filter, Mail, Phone, ExternalLink, Download } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { Plus } from 'lucide-react';
 
 export default function StudentRecords() {
-  const { addToast } = useApp();
-  const [studentList, setStudentList] = useState(students);
+  const { students: studentList, setStudents, activeInternships, guideAssignments, users, addToast } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [deptFilter, setDeptFilter] = useState('all');
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -46,9 +44,12 @@ export default function StudentRecords() {
       skills: ['Java', 'C++', 'Python', 'SQL'],
       certifications: [],
       projects: [],
+      github: null,
+      leetcode: null,
+      linkedin: null,
       resumeUrl: '#',
     };
-    setStudentList(prev => [newStudent, ...prev]);
+    setStudents(prev => [newStudent, ...prev]);
     addToast('Student record added to institutional database', 'success');
     setIsAddOpen(false);
     setNewName('');

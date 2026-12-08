@@ -4,17 +4,17 @@ import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from 'recharts';
-import {
-  internships, applications, activeInternships, applicationActivityData, applicationStatusData, monthlyInternshipData,
-} from '../../data/mockData';
+import { applicationActivityData, applicationStatusData } from '../../data/mockData';
+import { useApp } from '../../context/useApp';
 import { Download } from 'lucide-react';
 
-const COLORS = ['#4F46E5', '#0EA5E9', '#16A34A', '#F59E0B', '#DC2626'];
-
 export default function CompanyReports() {
-  const myInternships = internships.filter(i => i.companyId === 'c1');
-  const myApps = applications.filter(a => a.companyId === 'c1');
-  const myActive = activeInternships.filter(ai => ai.companyId === 'c1');
+  const { currentUser, internships, applications, activeInternships } = useApp();
+  const companyId = currentUser?.company || 'c1';
+
+  const myInternships = internships.filter(i => i.companyId === companyId);
+  const myApps = applications.filter(a => a.companyId === companyId);
+  const myActive = activeInternships.filter(ai => ai.companyId === companyId);
 
   const applicationsPerInternship = myInternships.map(i => ({
     name: i.title.split(' ').slice(0, 3).join(' '),

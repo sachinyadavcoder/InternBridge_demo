@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, Tabs, Modal, FormField, EmptyState, ConfirmDialog,
+  PageHeader, StatusBadge, ProfileAvatar, Tabs, Modal, FormField, EmptyState,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { attendanceRecords, activeInternships, getStudentById, getActiveInternshipById } from '../../data/mockData';
-import { MapPin, CheckCircle2, AlertCircle, Clock, ShieldCheck, Navigation, Check, X, Calendar } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { MapPin, AlertCircle, Clock, ShieldCheck, Navigation, Calendar } from 'lucide-react';
 
 export default function AttendanceGeofencePage() {
-  const { addToast } = useApp();
-  const [records, setRecords] = useState(attendanceRecords);
+  const { attendanceRecords: records, setAttendanceRecords, getStudentById, addToast } = useApp();
   const [filterTab, setFilterTab] = useState('all');
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
@@ -30,7 +28,7 @@ export default function AttendanceGeofencePage() {
 
   const confirmVerification = (isExceptionApproved) => {
     if (!selectedRecord) return;
-    setRecords(prev => prev.map(r => {
+    setAttendanceRecords(prev => prev.map(r => {
       if (r.id === selectedRecord.id) {
         return {
           ...r,
@@ -118,7 +116,6 @@ export default function AttendanceGeofencePage() {
               <tbody>
                 {filteredRecords.map(record => {
                   const student = getStudentById(record.studentId);
-                  const activeInt = getActiveInternshipById(record.activeInternshipId);
 
                   return (
                     <tr key={record.id}>

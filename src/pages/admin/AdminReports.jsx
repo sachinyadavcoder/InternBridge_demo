@@ -1,14 +1,18 @@
 import React from 'react';
 import { PageHeader, SectionHeader, StatCard } from '../../components/ui';
 import {
-  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
+  BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from 'recharts';
-import { Download, FileSpreadsheet, TrendingUp, Award, Building2, Users } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { Download, TrendingUp, Award, Building2, Users } from 'lucide-react';
+import { useApp } from '../../context/useApp';
 
 export default function AdminReports() {
-  const { addToast } = useApp();
+  const { companies, students, activeInternships, internships, addToast } = useApp();
+  const placementRatio = `${Math.round((activeInternships.length / Math.max(students.length, 1)) * 1000) / 10}%`;
+  const avgStipend = Math.round(
+    internships.reduce((sum, i) => sum + (i.stipend || 0), 0) / Math.max(internships.length, 1)
+  );
 
   const domainData = [
     { name: 'Web / Full Stack', value: 4, color: '#4F46E5' },
@@ -50,9 +54,9 @@ export default function AdminReports() {
       />
 
       <div className="stats-grid">
-        <StatCard label="Overall Placement Ratio" value="66.7%" icon={TrendingUp} iconBg="#ECFDF5" />
-        <StatCard label="Average Monthly Stipend" value="₹14,000" icon={Award} iconBg="#EEF2FF" />
-        <StatCard label="Recruitment Partners" value="4 Companies" icon={Building2} iconBg="#FEF3C7" />
+        <StatCard label="Overall Placement Ratio" value={placementRatio} icon={TrendingUp} iconBg="#ECFDF5" />
+        <StatCard label="Average Monthly Stipend" value={`₹${avgStipend.toLocaleString()}`} icon={Award} iconBg="#EEF2FF" />
+        <StatCard label="Recruitment Partners" value={`${companies.length} Companies`} icon={Building2} iconBg="#FEF3C7" />
         <StatCard label="Dual Supervision Compliance" value="100%" icon={Users} iconBg="#F5F3FF" />
       </div>
 

@@ -1,22 +1,28 @@
 import React, { useState } from 'react';
 import { PageHeader, FormField, SectionHeader, ProfileAvatar } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { User, Mail, Shield, Bell, Save, KeyRound } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { Save, RotateCcw } from 'lucide-react';
 
 export default function ProfileSettingsPage() {
-  const { currentUser, addToast } = useApp();
+  const { currentUser, updateCurrentUser, resetDemoData, addToast } = useApp();
 
   const [name, setName] = useState(currentUser?.name || 'Administrator');
   const [email, setEmail] = useState(currentUser?.email || 'admin@internbridge.edu');
-  const [phone, setPhone] = useState('+91 98765 43210');
+  const [phone, setPhone] = useState(currentUser?.phone || '+91 98765 43210');
   const [title, setTitle] = useState(currentUser?.title || 'System Lead');
   const [emailNotifs, setEmailNotifs] = useState(true);
-  const [soundAlerts, setSoundAlerts] = useState(false);
   const [autoApproveGeo, setAutoApproveGeo] = useState(true);
 
   const handleSave = (e) => {
     e.preventDefault();
+    const avatar = name.split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase();
+    updateCurrentUser({ name, email, phone, title, avatar });
     addToast('Profile and institutional preferences updated successfully', 'success');
+  };
+
+  const handleResetDemo = () => {
+    resetDemoData();
+    addToast('Demo data reset to defaults', 'info');
   };
 
   return (
@@ -88,7 +94,10 @@ export default function ProfileSettingsPage() {
         </div>
 
         {/* Save button */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-secondary" onClick={handleResetDemo}>
+            <RotateCcw size={15} /> Reset Demo Store
+          </button>
           <button type="submit" className="btn btn-primary" style={{ padding: '10px 24px' }}>
             <Save size={16} /> Save Changes
           </button>

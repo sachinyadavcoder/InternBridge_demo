@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, Tabs, Modal, FormField, EmptyState, ConfirmDialog,
+  PageHeader, StatusBadge, ProfileAvatar, Tabs, FormField, EmptyState,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { tasks as initialTasks, activeInternships, getStudentById } from '../../data/mockData';
-import { CheckSquare, Plus, Edit, Calendar } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { CheckSquare, Plus } from 'lucide-react';
 
 const TASK_TABS = [
   { key: 'all', label: 'All' },
@@ -19,12 +18,14 @@ const PRIORITIES = ['low', 'medium', 'high'];
 const SKILLS = ['React', 'Node.js', 'SQL', 'Testing', 'Setup', 'Full Stack', 'Backend', 'Frontend', 'Design'];
 
 function CreateTaskModal({ isOpen, onClose, onSave }) {
+  const { currentUser, activeInternships, getStudentById } = useApp();
+  const supervisorId = currentUser?.id || 'u3';
   const [form, setForm] = useState({
     title: '', description: '', activeInternshipId: '', skill: '', priority: 'medium',
     startDate: '', dueDate: '',
   });
   const [errors, setErrors] = useState({});
-  const myInternships = activeInternships.filter(ai => ai.supervisorId === 'u3' && ai.status === 'active');
+  const myInternships = activeInternships.filter(ai => ai.supervisorId === supervisorId && ai.status === 'active');
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const validate = () => {
@@ -39,7 +40,7 @@ function CreateTaskModal({ isOpen, onClose, onSave }) {
   const handleSave = () => {
     if (!validate()) return;
     const ai = myInternships.find(a => a.id === form.activeInternshipId);
-    onSave({ ...form, studentId: ai?.studentId, supervisorId: 'u3', status: 'not_started', submittedAt: null, reviewedAt: null, supervisorFeedback: '' });
+    onSave({ ...form, studentId: ai?.studentId, supervisorId, status: 'not_started', submittedAt: null, reviewedAt: null, supervisorFeedback: '' });
     onClose();
   };
 
@@ -97,17 +98,20 @@ function CreateTaskModal({ isOpen, onClose, onSave }) {
 }
 
 export default function TaskManagement() {
-  const { addToast } = useApp();
-  const [taskList, setTaskList] = useState(initialTasks.filter(t => t.supervisorId === 'u3'));
+  const { currentUser, tasks: allTasks, setTasks, getStudentById, addToast } = useApp();
+  const supervisorId = currentUser?.id || 'u3';
+  const taskList = allTasks.filter(t => t.supervisorId === supervisorId);
   const [tab, setTab] = useState('all');
   const [showCreate, setShowCreate] = useState(false);
   const [search, setSearch] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState('');
 
   const filtered = taskList.filter(t => {
     const matchTab = tab === 'all' || t.status === tab;
+    const matchPriority = !priorityFilter || t.priority === priorityFilter;
     const student = getStudentById(t.studentId);
     const matchSearch = !search || t.title.toLowerCase().includes(search.toLowerCase()) || student?.name.toLowerCase().includes(search.toLowerCase());
-    return matchTab && matchSearch;
+    return matchTab && matchPriority && matchSearch;
   });
 
   const tabCounts = TASK_TABS.reduce((acc, t) => {
@@ -116,12 +120,12 @@ export default function TaskManagement() {
   }, {});
 
   const handleCreate = (task) => {
-    setTaskList(prev => [...prev, { ...task, id: `t_${Date.now()}` }]);
+    setTasks(prev => [...prev, { ...task, id: `t_${Date.now()}` }]);
     addToast('Task created and assigned successfully!', 'success');
   };
 
   const changeStatus = (id, status) => {
-    setTaskList(prev => prev.map(t => t.id === id ? { ...t, status } : t));
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, status } : t));
     addToast('Task status updated.', 'success');
   };
 
@@ -136,7 +140,7 @@ export default function TaskManagement() {
       <div className="card" style={{ marginBottom: 16, padding: '14px 20px' }}>
         <div style={{ display: 'flex', gap: 12 }}>
           <input className="form-input" style={{ maxWidth: 280 }} placeholder="Search tasks or interns..." value={search} onChange={e => setSearch(e.target.value)} />
-          <select className="form-select" style={{ width: 140 }}>
+          <select className="form-select" style={{ width: 140 }} value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)}>
             <option value="">All Priorities</option>
             {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
           </select>

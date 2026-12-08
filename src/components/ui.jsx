@@ -1,6 +1,6 @@
 import React from 'react';
 import { CheckCircle, XCircle, AlertTriangle, Info, X } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 
 // ============================================================
 // StatusBadge
@@ -58,14 +58,33 @@ export function StatusBadge({ status }) {
 // ============================================================
 // StatCard
 // ============================================================
-export function StatCard({ label, value, icon: Icon, iconBg, trend, trendLabel, onClick }) {
+const PASTEL_ICON_COLORS = {
+  '#EEF2FF': '#4F46E5',
+  '#F0F9FF': '#0284C7',
+  '#ECFDF5': '#16A34A',
+  '#F0FDF4': '#16A34A',
+  '#FEF3C7': '#D97706',
+  '#FFFBEB': '#D97706',
+  '#FAF5FF': '#7C3AED',
+  '#F5F3FF': '#7C3AED',
+  '#FEF2F2': '#DC2626',
+  '#EFF6FF': '#2563EB',
+};
+
+export function StatCard({ label, value, icon: Icon, iconBg, iconColor, trend, trendLabel, onClick }) {
+  const normalizedBg = typeof iconBg === 'string' ? iconBg.toUpperCase() : '';
+  const resolvedIconColor =
+    iconColor ||
+    PASTEL_ICON_COLORS[normalizedBg] ||
+    (iconBg ? '#FFFFFF' : '#4F46E5');
+
   return (
     <div className={`stat-card ${onClick ? 'card-hover' : ''}`} onClick={onClick} style={{ cursor: onClick ? 'pointer' : 'default' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div className={`stat-card-icon`} style={{ background: iconBg || '#EEF2FF' }}>
-          {Icon && <Icon size={22} color={iconBg ? '#FFFFFF' : '#4F46E5'} />}
+          {Icon && <Icon size={22} color={resolvedIconColor} />}
         </div>
-        {trend && (
+        {trend !== undefined && trend !== null && (
           <span className="stat-card-trend" style={{ color: trend > 0 ? '#16A34A' : '#DC2626' }}>
             {trend > 0 ? '+' : ''}{trend}%
           </span>

@@ -1,11 +1,12 @@
-// Generic placeholder page used for sections with full content in other portals
 import React from 'react';
-import { PageHeader, SectionHeader, StatusBadge, ProgressBar, ProfileAvatar, InfoRow } from '../../components/ui';
-import { activeInternships, getStudentById, getInternshipById, getUserById, tasks, attendanceRecords } from '../../data/mockData';
+import { PageHeader, StatusBadge, ProgressBar, ProfileAvatar } from '../../components/ui';
+import { useApp } from '../../context/useApp';
 import { TrendingUp, CheckSquare, MapPin, Users } from 'lucide-react';
 
 export default function InternshipMonitoring() {
-  const companyInternships = activeInternships.filter(ai => ai.companyId === 'c1');
+  const { currentUser, activeInternships, tasks, getStudentById, getInternshipById, getUserById } = useApp();
+  const companyId = currentUser?.company || 'c1';
+  const companyInternships = activeInternships.filter(ai => ai.companyId === companyId);
 
   return (
     <div>
@@ -20,7 +21,6 @@ export default function InternshipMonitoring() {
           const supervisor = getUserById(ai.supervisorId);
           const guide = getUserById(ai.guideId);
           const aiTasks = tasks.filter(t => t.activeInternshipId === ai.id);
-          const completed = aiTasks.filter(t => t.status === 'approved').length;
 
           return (
             <div key={ai.id} className="card">

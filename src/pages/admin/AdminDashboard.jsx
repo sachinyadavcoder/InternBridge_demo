@@ -1,21 +1,18 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  GraduationCap, Briefcase, Building2, BookOpen, Users, UserCheck, TrendingUp,
-  Award, ArrowRight, ShieldCheck, Activity, Plus,
+  GraduationCap, Briefcase, Building2, BookOpen, UserCheck, ArrowRight, Plus,
 } from 'lucide-react';
 import { StatCard, PageHeader, SectionHeader, StatusBadge, ProfileAvatar } from '../../components/ui';
 import {
-  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
-import {
-  students, companies, internships, activeInternships, users, activityEvents,
-  monthlyInternshipData, applicationStatusData,
-} from '../../data/mockData';
+import { monthlyInternshipData } from '../../data/mockData';
+import { useApp } from '../../context/useApp';
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const { students, companies, internships, activeInternships, users, activityEvents } = useApp();
 
   const totalStudents = students.length;
   const activeCount = activeInternships.filter(i => i.status === 'active').length;

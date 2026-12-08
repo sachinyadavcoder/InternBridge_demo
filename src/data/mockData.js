@@ -1,8 +1,28 @@
 // ============================================================
 // InternBridge — Central Demo Data Store
-// All portals read from and write to this module.
+// All portals read from and write to this module via AppContext.
 // This is SIMULATED data for prototype demonstration only.
 // ============================================================
+
+// Demo users for quick login
+export const DEMO_USERS = {
+  company: {
+    id: 'u1', role: 'company', name: 'Priya Mehta', email: 'priya@techsolutions.in',
+    avatar: 'PM', company: 'c1', companyName: 'TechSolutions', title: 'HR Manager',
+  },
+  supervisor: {
+    id: 'u3', role: 'supervisor', name: 'Rahul Desai', email: 'rahul@techsolutions.in',
+    avatar: 'RD', company: 'c1', companyName: 'TechSolutions', title: 'Senior Software Engineer',
+  },
+  guide: {
+    id: 'u6', role: 'guide', name: 'Prof. Anjali Patil', email: 'anjali.patil@college.edu',
+    avatar: 'AP', department: 'Information Technology', title: 'Assistant Professor',
+  },
+  admin: {
+    id: 'u9', role: 'admin', name: 'Dr. Ramesh Kadam', email: 'admin@college.edu',
+    avatar: 'RK', title: 'Training & Placement Officer',
+  },
+};
 
 // ---------- Users ----------
 export const users = [
@@ -190,6 +210,24 @@ export const students = [
     ],
     github: 'github.com/aditya-sharma',
     leetcode: 'leetcode.com/aditya_sharma',
+    linkedin: 'linkedin.com/in/aditya-sharma-it',
+    githubProfile: {
+      repos: 18, commitsTotal: 412, streakDays: 19,
+      topLanguages: ['JavaScript', 'React', 'Node.js'],
+      commitHistory: [
+        { month: 'Sep', commits: 42 }, { month: 'Oct', commits: 68 },
+        { month: 'Nov', commits: 94 }, { month: 'Dec', commits: 55 },
+        { month: 'Jan', commits: 82 }, { month: 'Feb', commits: 71 },
+      ],
+    },
+    leetcodeProfile: {
+      totalSolved: 214, easy: 112, medium: 84, hard: 18, ranking: '142,500', streakDays: 24,
+      solvedHistory: [
+        { month: 'Sep', solved: 22 }, { month: 'Oct', solved: 34 },
+        { month: 'Nov', solved: 48 }, { month: 'Dec', solved: 29 },
+        { month: 'Jan', solved: 45 }, { month: 'Feb', solved: 36 },
+      ],
+    },
     resumeUrl: '#',
   },
   {
@@ -203,6 +241,17 @@ export const students = [
     ],
     github: 'github.com/priyanka-joshi',
     leetcode: null,
+    linkedin: 'linkedin.com/in/priyanka-joshi-data',
+    githubProfile: {
+      repos: 11, commitsTotal: 196, streakDays: 8,
+      topLanguages: ['Python', 'SQL', 'Jupyter'],
+      commitHistory: [
+        { month: 'Sep', commits: 18 }, { month: 'Oct', commits: 29 },
+        { month: 'Nov', commits: 44 }, { month: 'Dec', commits: 24 },
+        { month: 'Jan', commits: 49 }, { month: 'Feb', commits: 32 },
+      ],
+    },
+    leetcodeProfile: null,
     resumeUrl: '#',
   },
   {
@@ -217,6 +266,24 @@ export const students = [
     ],
     github: 'github.com/rohan-patil',
     leetcode: 'leetcode.com/rohan_patil',
+    linkedin: 'linkedin.com/in/rohan-patil-ml',
+    githubProfile: {
+      repos: 24, commitsTotal: 538, streakDays: 31,
+      topLanguages: ['Python', 'Jupyter', 'Flask'],
+      commitHistory: [
+        { month: 'Sep', commits: 64 }, { month: 'Oct', commits: 82 },
+        { month: 'Nov', commits: 110 }, { month: 'Dec', commits: 76 },
+        { month: 'Jan', commits: 108 }, { month: 'Feb', commits: 98 },
+      ],
+    },
+    leetcodeProfile: {
+      totalSolved: 289, easy: 130, medium: 124, hard: 35, ranking: '84,200', streakDays: 33,
+      solvedHistory: [
+        { month: 'Sep', solved: 38 }, { month: 'Oct', solved: 52 },
+        { month: 'Nov', solved: 60 }, { month: 'Dec', solved: 41 },
+        { month: 'Jan', solved: 54 }, { month: 'Feb', solved: 44 },
+      ],
+    },
     resumeUrl: '#',
   },
   {
@@ -230,6 +297,17 @@ export const students = [
     ],
     github: 'github.com/sonal-desai',
     leetcode: null,
+    linkedin: null,
+    githubProfile: {
+      repos: 9, commitsTotal: 164, streakDays: 6,
+      topLanguages: ['JavaScript', 'Node.js', 'MongoDB'],
+      commitHistory: [
+        { month: 'Sep', commits: 14 }, { month: 'Oct', commits: 25 },
+        { month: 'Nov', commits: 31 }, { month: 'Dec', commits: 22 },
+        { month: 'Jan', commits: 39 }, { month: 'Feb', commits: 33 },
+      ],
+    },
+    leetcodeProfile: null,
     resumeUrl: '#',
   },
   {
@@ -244,6 +322,24 @@ export const students = [
     ],
     github: 'github.com/karan-mehta',
     leetcode: 'leetcode.com/karan_mehta',
+    linkedin: 'linkedin.com/in/karan-mehta-dev',
+    githubProfile: {
+      repos: 31, commitsTotal: 672, streakDays: 42,
+      topLanguages: ['TypeScript', 'React', 'Go'],
+      commitHistory: [
+        { month: 'Sep', commits: 85 }, { month: 'Oct', commits: 112 },
+        { month: 'Nov', commits: 128 }, { month: 'Dec', commits: 96 },
+        { month: 'Jan', commits: 134 }, { month: 'Feb', commits: 117 },
+      ],
+    },
+    leetcodeProfile: {
+      totalSolved: 365, easy: 145, medium: 168, hard: 52, ranking: '41,800', streakDays: 48,
+      solvedHistory: [
+        { month: 'Sep', solved: 46 }, { month: 'Oct', solved: 58 },
+        { month: 'Nov', solved: 72 }, { month: 'Dec', solved: 55 },
+        { month: 'Jan', solved: 68 }, { month: 'Feb', solved: 66 },
+      ],
+    },
     resumeUrl: '#',
   },
   {
@@ -255,8 +351,11 @@ export const students = [
     projects: [
       { name: 'Movie Recommendation System', tech: 'Python, Scikit-learn', desc: 'Collaborative filtering-based movie recommender.' },
     ],
-    github: 'github.com/tanvi-nair',
+    github: null,
     leetcode: null,
+    linkedin: 'linkedin.com/in/tanvi-nair',
+    githubProfile: null,
+    leetcodeProfile: null,
     resumeUrl: '#',
   },
 ];
@@ -448,7 +547,154 @@ export const questions = [
     text: 'Describe two techniques to optimise slow Power BI reports.', options: null, correct: null },
   { id: 'q15', assessmentId: 'a3', type: 'scenario', skill: 'Data Analytics', difficulty: 'Hard', marks: 20,
     text: 'You receive a dataset with regional sales data over 12 months. Describe your analytical approach and the visualisations you would create.', options: null, correct: null },
+  // Assessment a4 - Machine Learning
+  { id: 'q16', assessmentId: 'a4', type: 'mcq', skill: 'Python', difficulty: 'Medium', marks: 5,
+    text: 'Which metric is most appropriate when evaluating a binary classifier on a heavily imbalanced dataset?',
+    options: ['Accuracy', 'F1-Score / PR-AUC', 'Mean Squared Error', 'R-Squared'], correct: 1 },
+  { id: 'q17', assessmentId: 'a4', type: 'technical', skill: 'Scikit-learn', difficulty: 'Medium', marks: 10,
+    text: 'Explain why feature scaling (e.g. StandardScaler) should be fit only on the training split and not the full dataset.', options: null, correct: null },
+  { id: 'q18', assessmentId: 'a4', type: 'coding', skill: 'Python', difficulty: 'Hard', marks: 20,
+    text: 'Write a Scikit-learn Pipeline that imputes missing numeric values, scales features, and trains a LogisticRegression model with 5-fold cross-validation.', options: null, correct: null },
+  { id: 'q19', assessmentId: 'a4', type: 'debugging', skill: 'TensorFlow', difficulty: 'Medium', marks: 10,
+    text: 'A Keras model shows 99% training accuracy and 52% validation accuracy after 20 epochs. Identify the issue and list two concrete fixes.', options: null, correct: null },
+  { id: 'q20', assessmentId: 'a4', type: 'scenario', skill: 'ML Concepts', difficulty: 'Hard', marks: 20,
+    text: 'Design an end-to-end fraud detection pipeline covering data drift monitoring, threshold tuning, and inference latency constraints.', options: null, correct: null },
+  // Assessment a5 - Backend Development
+  { id: 'q21', assessmentId: 'a5', type: 'mcq', skill: 'REST APIs', difficulty: 'Easy', marks: 5,
+    text: 'Which HTTP status code is most appropriate when a request fails validation due to malformed semantic fields?',
+    options: ['200 OK', '301 Moved Permanently', '422 Unprocessable Entity', '503 Service Unavailable'], correct: 2 },
+  { id: 'q22', assessmentId: 'a5', type: 'technical', skill: 'MongoDB', difficulty: 'Medium', marks: 10,
+    text: 'When should you embed subdocuments in MongoDB versus referencing them across collections?', options: null, correct: null },
+  { id: 'q23', assessmentId: 'a5', type: 'coding', skill: 'Express.js', difficulty: 'Medium', marks: 15,
+    text: 'Write an Express middleware that validates a Bearer JWT token and attaches the decoded user payload to req.user.', options: null, correct: null },
+  { id: 'q24', assessmentId: 'a5', type: 'debugging', skill: 'Node.js', difficulty: 'Medium', marks: 10,
+    text: 'An async Express route handler throws an error inside await db.save(), causing the request to hang. Explain why and fix it.', options: null, correct: null },
+  { id: 'q25', assessmentId: 'a5', type: 'scenario', skill: 'REST APIs', difficulty: 'Hard', marks: 20,
+    text: 'Design rate-limiting and idempotency support for a payment webhook endpoint receiving duplicate retries.', options: null, correct: null },
 ];
+
+// ---------- Pre-written Platform-Generated Assessment Templates (Frontend) ----------
+export const PLATFORM_LANGUAGE_TEMPLATES = {
+  python: {
+    language: 'Python',
+    title: 'Python Programming & Problem Solving (Platform)',
+    skills: ['Python', 'Data Structures', 'Algorithms', 'Debugging'],
+    duration: 60,
+    difficulty: 'Intermediate',
+    passingScore: 70,
+    instructions: 'Pre-written platform assessment for Python proficiency. Covers core syntax, data structures, debugging, and algorithmic problem solving.',
+    questions: [
+      {
+        type: 'mcq', skill: 'Python', difficulty: 'Easy', marks: 5,
+        text: 'What is the output of: print([x * 2 for x in range(4) if x % 2 == 0])?',
+        options: ['[0, 2, 4, 6]', '[0, 4]', '[2, 6]', '[0, 2]'],
+        correct: 1,
+      },
+      {
+        type: 'mcq', skill: 'Python', difficulty: 'Medium', marks: 5,
+        text: 'Which Python data structure guarantees O(1) average-case membership lookup?',
+        options: ['list', 'tuple', 'set', 'deque'],
+        correct: 2,
+      },
+      {
+        type: 'debugging', skill: 'Python', difficulty: 'Medium', marks: 10,
+        text: 'Identify and fix the mutable default argument bug in the function below:\n\ndef add_item(item, bucket=[]):\n    bucket.append(item)\n    return bucket',
+        options: null, correct: null,
+      },
+      {
+        type: 'coding', skill: 'Algorithms', difficulty: 'Medium', marks: 15,
+        text: 'Write a Python function `group_anagrams(words)` that groups a list of strings into lists of anagrams.',
+        options: null, correct: null,
+      },
+      {
+        type: 'technical', skill: 'Python', difficulty: 'Medium', marks: 10,
+        text: 'Explain the difference between a Python generator (`yield`) and a regular function returning a list, including memory implications.',
+        options: null, correct: null,
+      },
+    ],
+  },
+  java: {
+    language: 'Java',
+    title: 'Java Core & Object-Oriented Assessment (Platform)',
+    skills: ['Java', 'OOP', 'Collections', 'Concurrency'],
+    duration: 60,
+    difficulty: 'Intermediate',
+    passingScore: 70,
+    instructions: 'Pre-written platform assessment for Java proficiency. Covers OOP principles, Collections framework, debugging, and coding.',
+    questions: [
+      {
+        type: 'mcq', skill: 'Java', difficulty: 'Easy', marks: 5,
+        text: 'Which Java collection maintains insertion order and allows duplicate elements?',
+        options: ['HashSet', 'TreeSet', 'ArrayList', 'HashMap'],
+        correct: 2,
+      },
+      {
+        type: 'mcq', skill: 'OOP', difficulty: 'Medium', marks: 5,
+        text: 'What happens if a subclass overrides `equals()` without overriding `hashCode()`?',
+        options: [
+          'Compile-time error occurs',
+          'Hash-based collections like HashMap may fail to locate equal keys',
+          'JVM throws NullPointerException at runtime',
+          'No impact on collections',
+        ],
+        correct: 1,
+      },
+      {
+        type: 'debugging', skill: 'Java', difficulty: 'Easy', marks: 10,
+        text: 'Fix the string comparison bug in this Java snippet:\n\nString a = new String("InternBridge");\nString b = "InternBridge";\nif (a == b) {\n    System.out.println("Match");\n}',
+        options: null, correct: null,
+      },
+      {
+        type: 'coding', skill: 'Collections', difficulty: 'Medium', marks: 15,
+        text: 'Write a Java method using Streams or Maps to find the first non-repeating character in a given String.',
+        options: null, correct: null,
+      },
+      {
+        type: 'technical', skill: 'Concurrency', difficulty: 'Hard', marks: 10,
+        text: 'Compare `HashMap`, `Collections.synchronizedMap()`, and `ConcurrentHashMap` for multi-threaded backend services.',
+        options: null, correct: null,
+      },
+    ],
+  },
+  javascript: {
+    language: 'JavaScript',
+    title: 'JavaScript ES6+ & Async Assessment (Platform)',
+    skills: ['JavaScript', 'ES6+', 'Async/Promises', 'Debugging'],
+    duration: 60,
+    difficulty: 'Intermediate',
+    passingScore: 70,
+    instructions: 'Pre-written platform assessment for JavaScript proficiency. Covers closures, event loop, ES6+ syntax, and async debugging.',
+    questions: [
+      {
+        type: 'mcq', skill: 'JavaScript', difficulty: 'Medium', marks: 5,
+        text: 'In the JavaScript event loop, which queue runs before macrotasks (`setTimeout`) once the call stack clears?',
+        options: ['Callback queue', 'Microtask queue (Promise callbacks)', 'Render queue', 'Worker queue'],
+        correct: 1,
+      },
+      {
+        type: 'mcq', skill: 'ES6+', difficulty: 'Easy', marks: 5,
+        text: 'Which method returns a new array containing only elements that satisfy a predicate function?',
+        options: ['Array.prototype.map', 'Array.prototype.forEach', 'Array.prototype.filter', 'Array.prototype.reduce'],
+        correct: 2,
+      },
+      {
+        type: 'debugging', skill: 'JavaScript', difficulty: 'Medium', marks: 10,
+        text: 'Why does the loop below print `3, 3, 3` instead of `0, 1, 2`, and how do you fix it?\n\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 100);\n}',
+        options: null, correct: null,
+      },
+      {
+        type: 'coding', skill: 'Async/Promises', difficulty: 'Medium', marks: 15,
+        text: 'Implement an async helper `retryFetch(fn, retries)` that retries a failing Promise-returning function up to `retries` times before rejecting.',
+        options: null, correct: null,
+      },
+      {
+        type: 'technical', skill: 'Async/Promises', difficulty: 'Medium', marks: 10,
+        text: 'Explain the difference between `Promise.all` and `Promise.allSettled` and give a practical use case for each.',
+        options: null, correct: null,
+      },
+    ],
+  },
+};
 
 // ---------- Active Internship Records ----------
 export const activeInternships = [

@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, FormField, SectionHeader, InfoRow, ProfileAvatar, EmptyState,
+  PageHeader, StatusBadge, SearchInput, Modal, FormField, InfoRow, ProfileAvatar,
 } from '../../components/ui';
-import { users, activeInternships, getStudentById } from '../../data/mockData';
-import { BookOpen, Plus, Mail, Users, GraduationCap } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { Plus } from 'lucide-react';
+import { useApp } from '../../context/useApp';
 
 export default function GuideAdminManagement() {
-  const { addToast } = useApp();
-  const [guideList, setGuideList] = useState(users.filter(u => u.role === 'guide'));
+  const { users, setUsers, activeInternships, addToast } = useApp();
+  const guideList = users.filter(u => u.role === 'guide');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGuide, setSelectedGuide] = useState(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -39,7 +38,7 @@ export default function GuideAdminManagement() {
       status: 'active',
       joinedAt: new Date().toISOString().split('T')[0],
     };
-    setGuideList(prev => [newGuide, ...prev]);
+    setUsers(prev => [newGuide, ...prev]);
     addToast('New college faculty guide onboarded', 'success');
     setIsAddOpen(false);
     setName('');

@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, SectionHeader, InfoRow, ProgressBar,
+  PageHeader, StatusBadge, SearchInput, Tabs, SectionHeader, InfoRow, ProgressBar,
   ProfileAvatar, ConfirmDialog, EmptyState,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
+import CandidateCodingProfiles from '../../components/CandidateCodingProfiles';
+import { useApp } from '../../context/useApp';
 import {
-  applications as initialApps, students, internships, getStudentById, getInternshipById,
-} from '../../data/mockData';
-import {
-  User, Briefcase, Star, CheckSquare, FileText, ArrowLeft, ChevronRight,
-  GitBranch, Code, AlertCircle, CheckCircle, BookOpen,
+  User, ArrowLeft, ChevronRight,
+  AlertCircle, CheckCircle,
 } from 'lucide-react';
 
 const TABS = [
@@ -32,11 +30,11 @@ function CompatibilityBadge({ score }) {
 }
 
 function CandidateDetailModal({ app, onClose, onAction }) {
+  const { addToast, getStudentById, getInternshipById } = useApp();
   const student = getStudentById(app?.studentId);
   const internship = getInternshipById(app?.internshipId);
   const [note, setNote] = useState(app?.recruiterNotes || '');
   const [tab, setTab] = useState('profile');
-  const { addToast } = useApp();
   const [confirmAction, setConfirmAction] = useState(null);
 
   if (!app || !student || !internship) return null;
@@ -175,29 +173,10 @@ function CandidateDetailModal({ app, onClose, onAction }) {
 
           {tab === 'evidence' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div className="card" style={{ background: '#F8FAFC' }}>
-                <SectionHeader title="GitHub Profile" />
-                {student.github ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <GitBranch size={20} color="#0F172A" />
-                    <a href={`https://${student.github}`} target="_blank" rel="noreferrer" style={{ color: '#4F46E5', fontSize: 13, fontWeight: 600 }}>{student.github}</a>
-                    <span className="badge badge-gray">External link — data not automatically fetched in prototype</span>
-                  </div>
-                ) : <div style={{ fontSize: 13, color: '#94A3B8' }}>No GitHub profile provided.</div>}
-              </div>
-              <div className="card" style={{ background: '#F8FAFC' }}>
-                <SectionHeader title="LeetCode / Coding Platform" />
-                {student.leetcode ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Code size={20} color="#F59E0B" />
-                    <a href={`https://${student.leetcode}`} target="_blank" rel="noreferrer" style={{ color: '#4F46E5', fontSize: 13, fontWeight: 600 }}>{student.leetcode}</a>
-                    <span className="badge badge-gray">External link — not live integrated</span>
-                  </div>
-                ) : <div style={{ fontSize: 13, color: '#94A3B8' }}>No coding platform profile provided.</div>}
-              </div>
+              <CandidateCodingProfiles student={student} />
               <div className="card" style={{ background: '#FFFBEB', border: '1px solid #FDE68A' }}>
                 <div style={{ fontSize: 13, color: '#92400E' }}>
-                  <strong>Important:</strong> External evidence (GitHub, LeetCode) is shown as-declared by the candidate. No automated fetching or scoring is performed in this prototype. Future versions of InternBridge will include live integrations.
+                  <strong>Important:</strong> External evidence (LinkedIn, GitHub, LeetCode) uses simulated frontend profile data in this prototype. Live API synchronization will be connected in production.
                 </div>
               </div>
             </div>
@@ -254,16 +233,25 @@ function CandidateDetailModal({ app, onClose, onAction }) {
 }
 
 export default function ApplicationsPage() {
-  const [apps, setApps] = useState(initialApps.filter(a => a.companyId === 'c1'));
+  const { currentUser, applications, setApplications, internships, getStudentById, getInternshipById } = useApp();
+  const companyId = currentUser?.company || 'c1';
+  const apps = applications.filter(a => a.companyId === companyId);
+
   const [tab, setTab] = useState('all');
   const [search, setSearch] = useState('');
-  const [selectedApp, setSelectedApp] = useState(null);
+  const [internshipFilter, setInternshipFilter] = useState('');
+  const [assessFilter, setAssessFilter] = useState('');
+  const [selectedAppId, setSelectedAppId] = useState(null);
+
+  const selectedApp = apps.find(a => a.id === selectedAppId) || null;
 
   const filtered = apps.filter(a => {
     const student = getStudentById(a.studentId);
     const matchTab = tab === 'all' || a.status === tab;
     const matchSearch = !search || student?.name.toLowerCase().includes(search.toLowerCase());
-    return matchTab && matchSearch;
+    const matchInternship = !internshipFilter || a.internshipId === internshipFilter;
+    const matchAssess = !assessFilter || a.assessmentStatus === assessFilter;
+    return matchTab && matchSearch && matchInternship && matchAssess;
   });
 
   const tabCounts = TABS.reduce((acc, t) => {
@@ -272,7 +260,7 @@ export default function ApplicationsPage() {
   }, {});
 
   const handleAction = (appId, status, notes) => {
-    setApps(prev => prev.map(a => a.id === appId ? { ...a, status, recruiterNotes: notes } : a));
+    setApplications(prev => prev.map(a => a.id === appId ? { ...a, status, recruiterNotes: notes } : a));
   };
 
   return (
@@ -285,11 +273,11 @@ export default function ApplicationsPage() {
       <div className="card" style={{ marginBottom: 20, padding: '16px 20px' }}>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <SearchInput value={search} onChange={setSearch} placeholder="Search by applicant name..." style={{ maxWidth: 260 }} />
-          <select className="form-select" style={{ width: 200 }}>
+          <select className="form-select" style={{ width: 200 }} value={internshipFilter} onChange={e => setInternshipFilter(e.target.value)}>
             <option value="">All Internships</option>
-            {internships.filter(i => i.companyId === 'c1').map(i => <option key={i.id} value={i.id}>{i.title}</option>)}
+            {internships.filter(i => i.companyId === companyId).map(i => <option key={i.id} value={i.id}>{i.title}</option>)}
           </select>
-          <select className="form-select" style={{ width: 160 }}>
+          <select className="form-select" style={{ width: 160 }} value={assessFilter} onChange={e => setAssessFilter(e.target.value)}>
             <option value="">All Assessment Results</option>
             <option value="passed">Passed</option>
             <option value="failed">Failed</option>
@@ -345,7 +333,7 @@ export default function ApplicationsPage() {
                       </td>
                       <td><StatusBadge status={app.status} /></td>
                       <td>
-                        <button className="btn btn-outline btn-sm" onClick={() => setSelectedApp(app)}>
+                        <button className="btn btn-outline btn-sm" onClick={() => setSelectedAppId(app.id)}>
                           Review <ChevronRight size={14} />
                         </button>
                       </td>
@@ -361,7 +349,7 @@ export default function ApplicationsPage() {
       {selectedApp && (
         <CandidateDetailModal
           app={selectedApp}
-          onClose={() => setSelectedApp(null)}
+          onClose={() => setSelectedAppId(null)}
           onAction={handleAction}
         />
       )}

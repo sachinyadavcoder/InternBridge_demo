@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Link2, Building2, UserCheck, BookOpen, ShieldCheck, LogIn } from 'lucide-react';
-import { useApp, DEMO_USERS } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
+import { DEMO_USERS } from '../../data/mockData';
 
 const DEMO_PORTALS = [
   {

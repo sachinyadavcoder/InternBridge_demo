@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, SectionHeader, InfoRow, ProfileAvatar, EmptyState,
+  PageHeader, StatusBadge, SearchInput, Modal, InfoRow, ProfileAvatar,
 } from '../../components/ui';
-import { users, companies, activeInternships, getStudentById } from '../../data/mockData';
-import { UserCheck, Building2, Mail, Phone, Users, Plus } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { Building2 } from 'lucide-react';
+import { useApp } from '../../context/useApp';
 
 export default function SupervisorRecords() {
-  const { addToast } = useApp();
+  const { users, companies, activeInternships, getStudentById } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSupervisor, setSelectedSupervisor] = useState(null);
 

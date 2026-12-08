@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, Tabs, Modal, FormField, EmptyState,
+  PageHeader, StatusBadge, Tabs, Modal, FormField, EmptyState,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { documents, activeInternships, getStudentById } from '../../data/mockData';
-import { FileText, Download, CheckCircle, Upload, Eye, FileCheck } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { FileText, Download, FileCheck, Upload, Eye } from 'lucide-react';
 
 export default function SupervisorDocumentsPage() {
-  const { addToast } = useApp();
-  const [docList, setDocList] = useState(documents);
+  const { documents: docList, setDocuments, getStudentById, addToast } = useApp();
   const [activeTab, setActiveTab] = useState('all');
   const [previewDoc, setPreviewDoc] = useState(null);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -25,7 +23,7 @@ export default function SupervisorDocumentsPage() {
   });
 
   const handleApprove = (docId) => {
-    setDocList(prev => prev.map(d => (d.id === docId ? { ...d, status: 'reviewed' } : d)));
+    setDocuments(prev => prev.map(d => (d.id === docId ? { ...d, status: 'reviewed' } : d)));
     addToast('Document marked as reviewed and approved', 'success');
   };
 
@@ -41,7 +39,7 @@ export default function SupervisorDocumentsPage() {
       uploadedBy: 'supervisor',
       status: 'verified',
     };
-    setDocList(prev => [newDoc, ...prev]);
+    setDocuments(prev => [newDoc, ...prev]);
     addToast('Document uploaded successfully', 'success');
     setIsUploadOpen(false);
     setUploadTitle('');

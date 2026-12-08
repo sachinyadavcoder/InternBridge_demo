@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Briefcase, Users, ClipboardList, Star, UserCheck, BarChart2,
-  Bell, Settings, HelpCircle, LogOut, ChevronLeft, ChevronRight, Menu, X,
+  LayoutDashboard, Briefcase, Users, ClipboardList, UserCheck, BarChart2,
+  Bell, Settings, HelpCircle, LogOut, ChevronLeft, ChevronRight, Menu,
   FileText, CheckSquare, MapPin, TrendingUp, MessageSquare, Award, FolderOpen,
   Building2, GraduationCap, ShieldCheck, UserCog, BookOpen, Eye, ChevronDown,
   Link2,
 } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { ProfileAvatar } from './ui';
 
 // ── Navigation configs ──────────────────────────────────────
@@ -103,13 +103,6 @@ const ROLE_LABELS = {
   admin: 'Admin Portal',
 };
 
-const ROLE_COLORS = {
-  company: 'linear-gradient(135deg, #4F46E5 0%, #2563EB 100%)',
-  supervisor: 'linear-gradient(135deg, #0EA5E9 0%, #4F46E5 100%)',
-  guide: 'linear-gradient(135deg, #16A34A 0%, #0EA5E9 100%)',
-  admin: 'linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)',
-};
-
 // ── Sidebar ──────────────────────────────────────────────────
 export function Sidebar({ role, collapsed, onToggle, mobileOpen, onMobileClose }) {
   const nav = ROLE_NAV[role] || [];
@@ -194,16 +187,23 @@ export function Sidebar({ role, collapsed, onToggle, mobileOpen, onMobileClose }
 
 // ── Topbar ────────────────────────────────────────────────────
 export function Topbar({ pageTitle, breadcrumbs, actions, role, onMenuToggle }) {
-  const { currentUser, logout } = useApp();
+  const { currentUser, logout, notifications, toggleNotificationRead } = useApp();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
+  const roleNotifications = notifications.filter(n => n.recipientRole === role || !n.recipientRole);
+  const unreadCount = roleNotifications.filter(n => !n.read).length;
+
   return (
     <header className="topbar">
       {/* Mobile menu button */}
-      <button className="btn btn-ghost btn-icon" onClick={onMenuToggle} style={{ display: 'none', '@media (max-width: 768px)': { display: 'flex' } }}
-        id="mobile-menu-btn">
+      <button
+        className="btn btn-ghost btn-icon"
+        onClick={onMenuToggle}
+        id="mobile-menu-btn"
+        aria-label="Open navigation menu"
+      >
         <Menu size={20} />
       </button>
 
@@ -219,10 +219,12 @@ export function Topbar({ pageTitle, breadcrumbs, actions, role, onMenuToggle }) 
         <div style={{ position: 'relative' }}>
           <button className="btn btn-ghost btn-icon" onClick={() => { setNotifOpen(!notifOpen); setMenuOpen(false); }}>
             <Bell size={18} />
-            <span style={{
-              position: 'absolute', top: 4, right: 4, width: 8, height: 8,
-              background: '#4F46E5', borderRadius: '50%', border: '1.5px solid #fff',
-            }} />
+            {unreadCount > 0 && (
+              <span style={{
+                position: 'absolute', top: 4, right: 4, width: 8, height: 8,
+                background: '#4F46E5', borderRadius: '50%', border: '1.5px solid #fff',
+              }} />
+            )}
           </button>
           {notifOpen && (
             <div style={{
@@ -230,23 +232,39 @@ export function Topbar({ pageTitle, breadcrumbs, actions, role, onMenuToggle }) 
               background: '#fff', border: '1px solid #E2E8F0', borderRadius: 12,
               boxShadow: '0 8px 24px rgba(0,0,0,0.1)', width: 320, zIndex: 100,
             }}>
-              <div style={{ padding: '12px 16px', borderBottom: '1px solid #E2E8F0', fontWeight: 700, fontSize: 14 }}>
-                Notifications
+              <div style={{ padding: '12px 16px', borderBottom: '1px solid #E2E8F0', fontWeight: 700, fontSize: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span>Notifications</span>
+                {unreadCount > 0 && (
+                  <span className="badge badge-primary" style={{ fontSize: 11 }}>{unreadCount} unread</span>
+                )}
               </div>
-              <div style={{ padding: '8px 0', maxHeight: 300, overflowY: 'auto' }}>
-                {[
-                  { msg: 'New application received', time: '5m ago' },
-                  { msg: 'Assessment completed by a candidate', time: '1h ago' },
-                  { msg: 'Internship report submitted', time: '3h ago' },
-                ].map((n, i) => (
-                  <div key={i} style={{ padding: '10px 16px', borderBottom: '1px solid #F1F5F9', fontSize: 13 }}>
-                    <div style={{ fontWeight: 500 }}>{n.msg}</div>
-                    <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 2 }}>{n.time}</div>
+              <div style={{ padding: '4px 0', maxHeight: 300, overflowY: 'auto' }}>
+                {roleNotifications.length === 0 ? (
+                  <div style={{ padding: '16px', fontSize: 13, color: '#94A3B8', textAlign: 'center' }}>
+                    No notifications yet.
+                  </div>
+                ) : roleNotifications.slice(0, 5).map(n => (
+                  <div
+                    key={n.id}
+                    onClick={() => toggleNotificationRead(n.id)}
+                    style={{
+                      padding: '10px 16px', borderBottom: '1px solid #F1F5F9', fontSize: 13,
+                      cursor: 'pointer', background: n.read ? '#fff' : '#F8FAFC',
+                    }}
+                  >
+                    <div style={{ fontWeight: n.read ? 500 : 700, color: '#0F172A' }}>{n.message}</div>
+                    <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 2 }}>{n.createdAt} • {n.type}</div>
                   </div>
                 ))}
               </div>
-              <div style={{ padding: '10px 16px', textAlign: 'center' }}>
-                <button className="btn btn-ghost btn-sm" onClick={() => { navigate(`/${role}/notifications`); setNotifOpen(false); }}>
+              <div style={{ padding: '10px 16px', textAlign: 'center', borderTop: '1px solid #F1F5F9' }}>
+                <button
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => {
+                    navigate(role === 'admin' ? '/admin/activity' : `/${role}/notifications`);
+                    setNotifOpen(false);
+                  }}
+                >
                   View All
                 </button>
               </div>

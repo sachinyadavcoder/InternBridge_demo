@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, Tabs, ProfileAvatar, EmptyState,
+  PageHeader, Tabs,
 } from '../../components/ui';
-import { activityEvents, notifications } from '../../data/mockData';
-import { Activity, Bell, ShieldCheck, CheckCircle2, Clock } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { Activity, Bell } from 'lucide-react';
 
 export default function ActivityNotifications() {
+  const { activityEvents, notifications } = useApp();
   const [activeTab, setActiveTab] = useState('events');
 
   const tabs = [

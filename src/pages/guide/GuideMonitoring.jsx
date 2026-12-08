@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  PageHeader, StatusBadge, SectionHeader, ProfileAvatar, ProgressBar, InfoRow, EmptyState,
+  PageHeader, StatusBadge, ProfileAvatar, ProgressBar,
 } from '../../components/ui';
-import { activeInternships, tasks, attendanceRecords, getStudentById, getInternshipById, getCompanyById, getUserById } from '../../data/mockData';
-import { TrendingUp, AlertTriangle, CheckCircle, Clock, Calendar, Mail, Building2, UserCheck } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { AlertTriangle } from 'lucide-react';
 
 export default function GuideMonitoring() {
-  const [activeTab, setActiveTab] = useState('all');
+  const { activeInternships, tasks, attendanceRecords, getStudentById, getInternshipById, getCompanyById, getUserById } = useApp();
 
   const internships = activeInternships.map(ai => ({
     ...ai,

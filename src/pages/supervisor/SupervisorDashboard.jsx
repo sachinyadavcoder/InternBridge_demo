@@ -1,17 +1,17 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Users, CheckSquare, FileText, MapPin, TrendingUp, Award, Plus, ArrowRight, AlertCircle,
+  Users, CheckSquare, FileText, MapPin, TrendingUp, Award, Plus, ArrowRight,
 } from 'lucide-react';
-import { StatCard, PageHeader, SectionHeader, StatusBadge, ProgressBar, ProfileAvatar } from '../../components/ui';
-import {
-  activeInternships, tasks, attendanceRecords, getStudentById, getInternshipById,
-} from '../../data/mockData';
+import { StatCard, PageHeader, SectionHeader, ProgressBar, ProfileAvatar } from '../../components/ui';
+import { useApp } from '../../context/useApp';
 
 export default function SupervisorDashboard() {
   const navigate = useNavigate();
-  const myInternships = activeInternships.filter(ai => ai.supervisorId === 'u3');
-  const myTasks = tasks.filter(t => t.supervisorId === 'u3');
+  const { currentUser, activeInternships, tasks, attendanceRecords, getStudentById, getInternshipById } = useApp();
+  const supervisorId = currentUser?.id || 'u3';
+  const myInternships = activeInternships.filter(ai => ai.supervisorId === supervisorId);
+  const myTasks = tasks.filter(t => t.supervisorId === supervisorId);
   const pendingReview = myTasks.filter(t => t.status === 'submitted');
   const myAttendance = attendanceRecords.filter(a => myInternships.some(ai => ai.id === a.activeInternshipId));
   const exceptions = myAttendance.filter(a => a.verificationStatus === 'exception' || a.verificationStatus === 'pending');
@@ -19,7 +19,7 @@ export default function SupervisorDashboard() {
   return (
     <div>
       <PageHeader
-        title="Welcome back, Rahul! 👋"
+        title={`Welcome back, ${(currentUser?.name || 'Rahul').split(' ')[0]}! 👋`}
         subtitle="Supervise your assigned interns and manage their workplace progress."
       />
 

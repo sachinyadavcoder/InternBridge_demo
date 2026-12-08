@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
 import { PageHeader, Tabs, EmptyState } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { notifications } from '../../data/mockData';
-import { Bell, Check, CheckCheck, Clock, Trash2 } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { Bell, Check, CheckCheck, Clock } from 'lucide-react';
 
 export default function NotificationsPage() {
-  const { currentUser, addToast } = useApp();
-  const [notifList, setNotifList] = useState(notifications);
+  const { currentUser, addToast, notifications, toggleNotificationRead, markAllNotificationsRead } = useApp();
   const [activeTab, setActiveTab] = useState('all');
 
   const role = currentUser?.role || 'company';
-  const roleNotifications = notifList.filter(n => n.recipientRole === role || !n.recipientRole);
+  const roleNotifications = notifications.filter(n => n.recipientRole === role || !n.recipientRole);
 
   const filtered = roleNotifications.filter(n => {
     if (activeTab === 'unread') return !n.read;
@@ -19,12 +17,12 @@ export default function NotificationsPage() {
   });
 
   const markAllRead = () => {
-    setNotifList(prev => prev.map(n => ({ ...n, read: true })));
+    markAllNotificationsRead(role);
     addToast('All notifications marked as read', 'success');
   };
 
   const toggleRead = (id) => {
-    setNotifList(prev => prev.map(n => n.id === id ? { ...n, read: !n.read } : n));
+    toggleNotificationRead(id);
   };
 
   const tabs = [

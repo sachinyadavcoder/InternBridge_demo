@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SearchInput, Tabs, Modal, FormField, SectionHeader, ProfileAvatar, EmptyState,
+  PageHeader, StatusBadge, SearchInput, Tabs, Modal, FormField, ProfileAvatar,
 } from '../../components/ui';
-import { useApp } from '../../context/AppContext';
-import { users } from '../../data/mockData';
-import { ShieldCheck, Plus, Search, User, Mail, UserCheck } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { Plus } from 'lucide-react';
 
 export default function UserManagement() {
-  const { addToast } = useApp();
-  const [userList, setUserList] = useState(users);
+  const { users: userList, setUsers, addToast } = useApp();
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -28,7 +26,7 @@ export default function UserManagement() {
   });
 
   const handleToggleStatus = (userId) => {
-    setUserList(prev => prev.map(u => {
+    setUsers(prev => prev.map(u => {
       if (u.id === userId) {
         const nextStatus = u.status === 'active' ? 'inactive' : 'active';
         addToast(`User ${u.name} status updated to ${nextStatus}`, 'info');
@@ -51,7 +49,7 @@ export default function UserManagement() {
       status: 'active',
       joinedAt: new Date().toISOString().split('T')[0],
     };
-    setUserList(prev => [newUser, ...prev]);
+    setUsers(prev => [newUser, ...prev]);
     addToast(`New ${role} user account created`, 'success');
     setIsAddOpen(false);
     setName('');

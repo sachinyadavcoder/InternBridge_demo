@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import {
-  PageHeader, StatusBadge, SectionHeader, Tabs, ProfileAvatar, EmptyState,
+  PageHeader, StatusBadge, Tabs, ProfileAvatar,
 } from '../../components/ui';
-import { attendanceRecords, activeInternships, getStudentById, getActiveInternshipById } from '../../data/mockData';
-import { MapPin, ShieldCheck, Clock, AlertTriangle, Calendar } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { ShieldCheck, AlertTriangle, Calendar } from 'lucide-react';
 
 export default function GuideAttendance() {
+  const { attendanceRecords, getStudentById } = useApp();
   const [filterTab, setFilterTab] = useState('all');
 
   const filtered = attendanceRecords.filter(r => {
